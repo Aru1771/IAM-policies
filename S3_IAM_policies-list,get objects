@@ -1,0 +1,139 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::my-bucket",
+        "arn:aws:s3:::my-bucket/*"
+      ]
+    }
+  ]
+}
+
+
+🔹 "Version": "2012-10-17"
+👉 This is just the policy language version
+👉 Always use this (standard in AWS)
+
+🔹 "Effect": "Allow"
+👉 You are allowing permissions 
+Other option:
+
+
+"Deny" → blocks access
+
+
+
+🔹 "Action"
+"s3:GetObject","s3:ListBucket"
+👉 What these mean:
+✅ s3:ListBucket
+
+
+Allows listing files in the bucket
+
+
+Example:
+aws s3 ls s3://my-bucket
+
+
+
+✅ s3:GetObject
+
+
+Allows downloading objects (files)
+
+
+Example:
+aws s3 cp s3://my-bucket/file.txt .
+
+
+
+🔹 "Resource"
+"arn:aws:s3:::my-bucket","arn:aws:s3:::my-bucket/*"
+👉 This is VERY IMPORTANT 👇
+
+✅ arn:aws:s3:::my-bucket
+👉 Refers to the bucket itself
+👉 Needed for:
+
+
+ListBucket
+
+
+
+✅ arn:aws:s3:::my-bucket/*
+👉 Refers to all objects inside the bucket
+👉 Needed for:
+
+
+GetObject
+
+
+
+🔥 Why Two Resources?
+Because AWS separates:
+Permission       Resource Type 
+ListBucket         Bucket
+GetObject          Objects
+👉 If you remove one → it won’t work properly
+
+🎯 What This Policy Allows (Final Meaning)
+👉 The user/role can:
+
+
+View bucket contents (list files)
+
+
+Download files from the bucket
+
+
+
+❌ What It DOES NOT Allow
+
+
+Upload files (PutObject) ❌
+
+
+Delete files ❌
+
+
+Create buckets ❌
+
+
+
+🚀 Real EKS Use Case
+If attached to your worker node IAM role:
+👉 Pods/containers can:
+
+
+Read files from S3
+
+
+Use configs, logs, data
+
+
+
+⚠️ Security Note
+👉 This policy gives access to entire bucket
+Better practice:
+"arn:aws:s3:::my-bucket/specific-folder/*"
+
+🎯 Interview Answer
+
+“This IAM policy allows read-only access to an S3 bucket. It grants ListBucket permission on the bucket and GetObject permission on all objects inside it, enabling users or services to list and download files but not modify them.”
+
+
+💡 Simple Memory Trick
+👉 ListBucket → bucket
+👉 GetObject → files
+
+If you want next level, I can show:
+👉 Least privilege S3 policy (production-ready)
+👉 IRSA for accessing S3 from pods (very important)
+👉 Common IAM mistakes in EKS interviews 🔥
